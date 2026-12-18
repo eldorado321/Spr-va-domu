@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef2f6;color:#18232f;font:16px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:84px}
+body{margin:0;background:linear-gradient(#dfe8f0,#eef2f6 320px);color:#18232f;font:16px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:84px}
 main{max-width:560px;margin:0 auto;padding:18px 16px}
 h1{font-size:1.7rem;margin:6px 0 0;letter-spacing:-.02em}
 h2{font-size:1.1rem;margin:22px 0 8px}
@@ -18,22 +18,30 @@ h2{font-size:1.1rem;margin:22px 0 8px}
 .sumc b{font-size:1.15rem}
 .track{height:8px;background:#e3e9ef;border-radius:99px;margin-top:10px;overflow:hidden}
 .fill{height:100%;background:#1f8a70;border-radius:99px}
-.leg{font-size:.8rem;color:#5d6b79;margin:6px 2px 12px}
-.bld{margin:0 auto;max-width:440px}
-.ledge{height:14px;background:#0e1822;border-radius:10px 10px 0 0;margin:0 -6px}
-.facade{background:#233446;padding:6px 14px 0}
-.fcap{color:#9fb3c8;font-size:.8rem;margin:12px 0 6px}
-.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.w{border:0;border-radius:8px;background:#ffd98a;color:#3a2a00;font:inherit;min-height:72px;padding:6px 2px;cursor:pointer;box-shadow:0 0 14px rgba(255,217,138,.35)}
-.w b{display:block;font-size:1.05rem}.w span{font-size:.75rem}
-.w.free{background:#324559;color:#c9d6e2;box-shadow:none;border:1.5px dashed #6d8299}
-.w.bad{background:#ff9d8c;color:#4a0f06;box-shadow:0 0 14px rgba(255,120,100,.4)}
-.w.boil{background:#8fa6bd;color:#0f1f2e;box-shadow:none}
-.entry{display:flex;justify-content:center;margin-top:16px}
-.door{width:76px;height:72px;background:#c8d4e0;border-radius:10px 10px 0 0;color:#18232f;font-size:.75rem;text-align:center;padding-top:28px}
+.leg{font-size:.8rem;color:#5d6b79;margin:6px 2px 4px}
+
+.scene{perspective:1100px;padding:30px 0 12px;filter:drop-shadow(0 22px 16px rgba(10,30,50,.3))}
+.house{position:relative;width:min(70%,300px);margin:0 auto;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateX(-10deg) rotateY(-26deg)}
+.top{position:absolute;left:0;top:0;width:100%;height:110px;transform-origin:top;transform:rotateX(-90deg);background:linear-gradient(#7f9bb5,#4f6a84);border-radius:4px}
+.side{position:absolute;left:100%;top:0;width:110px;height:100%;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#141f2a,#1c2a39);padding-top:30px}
+.side i{display:block;height:34px;margin:12px 14px;background:repeating-linear-gradient(90deg,#33506c 0 24px,transparent 24px 48px);opacity:.85}
+.front{background:linear-gradient(160deg,#2c4056,#1d2d3f);border-radius:4px 4px 0 0;overflow:hidden}
+.lip{height:14px;background:#0e1822}
+.facade{padding:4px 12px 0}
+.fcap{color:#9fb3c8;font-size:.75rem;margin:10px 0 5px}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w{border:3px solid #111c27;border-radius:6px;background:linear-gradient(135deg,#fff3c4 0%,#ffd98a 45%,#f2b552 100%);color:#3a2a00;font:inherit;min-height:70px;padding:6px 2px;cursor:pointer;box-shadow:0 0 14px rgba(255,217,138,.4);overflow:hidden}
+.w b{display:block;font-size:1.02rem}
+.w span{display:block;font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.w.free{background:linear-gradient(135deg,#3b5066,#2a3b4d);color:#c9d6e2;box-shadow:none}
+.w.bad{background:linear-gradient(135deg,#ffc2b6,#ff8f7d);color:#4a0f06;box-shadow:0 0 14px rgba(255,120,100,.45)}
+.w.boil{background:linear-gradient(135deg,#b7c8d9,#8fa6bd);color:#0f1f2e;box-shadow:none}
+.entry{display:flex;justify-content:center;margin-top:14px}
+.door{width:70px;height:66px;background:linear-gradient(#d9e3ed,#b5c4d3);border-radius:8px 8px 0 0;color:#18232f;font-size:.72rem;text-align:center;padding-top:26px}
 .ground{height:8px;background:#0b141c}
-.cellar{background:#17212c;border-radius:0 0 16px 16px;padding:8px 14px 16px;color:#9fb3c8}
-.sub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cellar{background:#131c26;padding:6px 12px 14px}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
 .card{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:0 1px 3px rgba(20,40,60,.08)}
 .card b{display:block}
 .k{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #e3e9ef}
@@ -67,8 +75,12 @@ nav a.on{color:#1f6f78;box-shadow:inset 0 3px 0 #1f6f78}
 <section class="tab on" id="dum">
 <div class="sumc" id="sum"></div>
 <div class="leg">Žlutá okna: nájem v pořádku. Červená: nedoplatek. Tmavá: volný byt. Klepni na okno.</div>
-<div class="bld">
-<div class="ledge"></div>
+<div class="scene">
+<div class="house">
+<div class="top"></div>
+<div class="side"><i></i><i></i><i></i><i></i></div>
+<div class="front">
+<div class="lip"></div>
 <div class="facade">
 <div class="fcap">3. patro</div><div class="fl" id="fl3"></div>
 <div class="fcap">2. patro</div><div class="fl" id="fl2"></div>
@@ -77,6 +89,8 @@ nav a.on{color:#1f6f78;box-shadow:inset 0 3px 0 #1f6f78}
 </div>
 <div class="ground"></div>
 <div class="cellar"><div class="fcap">Suterén</div><div class="sub" id="sub"></div></div>
+</div>
+</div>
 </div>
 </section>
 
@@ -137,7 +151,7 @@ function fresh(){
       if(!late)paid[x.key]=true;
     });
     return {id:id,label:id==="S"?"Sušárna":"Byt "+id,free:free,
-      tenant:free?"":"Fiktivní "+names[i],phone:free?"":"+420 000 000 000",
+      tenant:free?"":names[i],phone:free?"":"+420 000 000 000",
       rent:9000+i*600,dep:18000+i*1200,paid:paid,cells:c};
   });
 }
@@ -150,7 +164,7 @@ function win(f){
   var bad=owed(f)>0;
   var b=el("button","w"+(f.free?" free":"")+(bad?" bad":""));
   b.appendChild(el("b","",f.id));
-  b.appendChild(el("span","",f.free?"volné":bad?"nedoplatek":"v pořádku"));
+  b.appendChild(el("span","",f.free?"volné":(f.tenant||"obsazeno")));
   b.onclick=function(){showFlat(f)};
   return b;
 }
@@ -239,6 +253,7 @@ function editFlat(f){
   var fw=el("label","chk");
   var fc=document.createElement("input");fc.type="checkbox";fc.checked=f.free;
   fw.appendChild(fc);fw.appendChild(el("span","","Byt je volný"));s.appendChild(fw);
+  s.appendChild(el("div","m","Když vyplníš jméno nájemníka, byt se sám označí jako obsazený."));
   s.appendChild(el("h2","","Sklepní kóje"));
   var box=el("div","");s.appendChild(box);
   var cells=f.cells.slice();
@@ -261,9 +276,14 @@ function editFlat(f){
   var bar=el("div","bar");
   var ok=el("button","p","Uložit");
   ok.onclick=function(){
-    f.tenant=t.i.value;f.phone=p.i.value;
+    var wasFree=f.free;
+    f.tenant=t.i.value.trim();f.phone=p.i.value;
     f.rent=Number(r.i.value)||0;f.dep=Number(d.i.value)||0;
-    f.free=fc.checked;
+    f.free=fc.checked&&f.tenant==="";
+    if(wasFree&&!f.free){
+      f.paid={};
+      months().forEach(function(x){if(x.key<curKey())f.paid[x.key]=true});
+    }
     f.cells=cells.filter(function(c){return c.trim()!==""});
     save();renderAll();showFlat(f);
   };
