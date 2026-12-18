@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Správa domu - demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf0f3;color:#1c2733;font:16px/1.45 system-ui,sans-serif;padding-bottom:80px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0}h2{font-size:1.1rem;margin:20px 0 8px}
+.m{color:#5d6b79;font-size:.9rem}
+.b{background:#dcecee;border-radius:10px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+.tab{display:none}.tab.on{display:block}
+.house{border:2px solid #1c2733;background:#fff;border-radius:6px 6px 0 0}
+.row{display:grid;grid-template-columns:30px 1fr 1fr 1fr;gap:6px;padding:8px;border-top:1px solid #d3dae1}
+.row:first-child{border-top:0}
+.l{display:flex;align-items:center;font-weight:700;color:#5d6b79}
+.f{border:1.5px solid #d3dae1;background:#edf0f3;color:#1c2733;border-radius:6px;padding:10px 2px;font:inherit;min-height:62px}
+.f b{display:block}.f span{font-size:.75rem;color:#5d6b79}
+.f.free{border-style:dashed}.f.bad{border-color:#b23a3a}
+.base{background:#1c2733;color:#fff;text-align:center;font-size:.8rem;padding:4px}
+.cell{padding:8px;background:#fff;border:2px solid #1c2733;border-top:0}
+.card{background:#fff;border:1px solid #d3dae1;border-radius:10px;padding:12px;margin:8px 0}
+.k{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #d3dae1}
+.t{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #d3dae1}
+.t input{width:22px;height:22px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;font:inherit;padding:10px;border:1.5px solid #d3dae1;border-radius:8px;min-width:0}
+.p{font:inherit;font-weight:700;background:#1f6f78;color:#fff;border:0;border-radius:8px;padding:10px 14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #d3dae1}
+nav a{flex:1;text-align:center;padding:14px 4px;color:#5d6b79;text-decoration:none;font-weight:700}
+nav a.on{color:#1f6f78;box-shadow:inset 0 3px 0 #1f6f78}
+#sh{position:fixed;inset:0;background:rgba(10,18,26,.55);display:none;align-items:flex-end}
+#sh.on{display:flex}
+#shc{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px 16px 28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Správa domu</h1>
+<div class="m">Ukázková verze</div>
+<div class="b">Všechny údaje jsou vymyšlené. Žádná skutečná data sem nezadávej, tato verze nemá přihlášení ani zabezpečení.</div>
+
+<section class="tab on" id="dum">
+<h2>Přehled budovy</h2>
+<div class="m" style="margin-bottom:8px">Jeden vchod, tři patra po třech bytech. Klepni na byt.</div>
+<div class="house" id="house"></div>
+<div class="base">vchod</div>
+<div class="cell" id="cellar"></div>
+</section>
+
+<section class="tab" id="sklep">
+<h2>Kotelna</h2>
+<div class="card"><b>Tepelné čerpadlo</b>
+<div class="k"><span>Poslední revize</span><span>12. 3. 2026</span></div>
+<div class="k"><span>Příští revize</span><span>do 12. 3. 2027</span></div></div>
+<h2>Sklepní kóje</h2>
+<div class="m">Kóje jsou vymyšlené, skutečný počet se doplní později.</div>
+<div id="cells"></div>
+</section>
+
+<section class="tab" id="ukoly">
+<h2>Úkoly a závady</h2>
+<div class="card" id="tasks"></div>
+<div class="add"><input id="ti" placeholder="Nový úkol nebo závada"><button class="p" id="tb">Přidat</button></div>
+<div class="m" style="margin-top:8px">Úkoly se uloží jen v tomto telefonu.</div>
+</section>
+</main>
+
+<div id="sh"><div id="shc"></div></div>
+<nav><a href="#dum" id="n-dum">Dům</a><a href="#sklep" id="n-sklep">Sklep</a><a href="#ukoly" id="n-ukoly">Úkoly</a></nav>
+
+<script>
+var ids=["1.1","1.2","1.3","2.1","2.2","2.3","3.1","3.2","3.3","S"];
+var flats=ids.map(function(id,i){
+  var free=id==="2.3",debt=id==="1.2",c=["K"+(i*2+1)];
+  if(i%3===0)c.push("K"+(i*2+2));
+  return {id:id,label:id==="S"?"Sušárna":"Byt "+id,free:free,debt:debt,c:c,rent:9000+i*600};
+});
+function $(i){return document.getElementById(i)}
+function btn(f){
+  var b=document.createElement("button");
+  b.className="f"+(f.free?" free":"")+(f.debt?" bad":"");
+  b.innerHTML="<b>"+f.id+"</b><span>"+(f.free?"volné":f.debt?"nedoplatek":"obsazeno")+"</span>";
+  b.onclick=function(){openFlat(f)};
+  return b;
+}
+[3,2,1].forEach(function(p){
+  var r=document.createElement("div");r.className="row";
+  var l=document.createElement("div");l.className="l";l.textContent=p+".";r.appendChild(l);
+  flats.forEach(function(f){if(f.id!=="S"&&f.id.charAt(0)==String(p))r.appendChild(btn(f))});
+  $("house").appendChild(r);
+});
+$("cellar").appendChild(btn(flats[9]));
+flats.forEach(function(f){f.c.forEach(function(k){
+  var d=document.createElement("div");d.className="card";
+  d.innerHTML="<b>Kóje "+k+"</b><span class='m'>patří k: "+f.label+"</span>";
+  $("cells").appendChild(d);
+})});
+function row(a,b){return "<div class='k'><span class='m'>"+a+"</span><span>"+b+"</span></div>"}
+function openFlat(f){
+  var h="<h2 style='margin-top:0'>"+f.label+"</h2>";
+  h+=row("Nájemník",f.free?"nikdo":"Fiktivní nájemník");
+  h+=row("Telefon",f.free?"–":"+420 000 000 000");
+  h+=row("Nájemné",f.free?"–":f.rent+" Kč");
+  h+=row("Platba",f.free?"–":f.debt?"Nedoplatek 9 600 Kč":"Zaplaceno");
+  h+=row("Sklepní kóje",f.c.join(", "));
+  h+="<div style='margin-top:14px'><button class='p' id='cx'>Zavřít</button></div>";
+  $("shc").innerHTML=h;
+  $("sh").classList.add("on");
+  $("cx").onclick=function(){$("sh").classList.remove("on")};
+}
+$("sh").onclick=function(e){if(e.target===this)$("sh").classList.remove("on")};
+
+var tasks=[{t:"Zkontrolovat světlo na schodišti",d:false},{t:"Domluvit revizi tepelného čerpadla",d:false},{t:"Opravit zvonek u bytu 1.3",d:true}];
+try{var sv=localStorage.getItem("sd-tasks");if(sv)tasks=JSON.parse(sv)}catch(e){}
+function save(){try{localStorage.setItem("sd-tasks",JSON.stringify(tasks))}catch(e){}}
+function draw(){
+  var el=$("tasks");el.innerHTML="";
+  tasks.forEach(function(x){
+    var d=document.createElement("label");d.className="t";
+    var c=document.createElement("input");c.type="checkbox";c.checked=x.d;
+    c.onchange=function(){x.d=c.checked;save();draw()};
+    var s=document.createElement("span");s.textContent=x.t;
+    if(x.d)s.style.textDecoration="line-through";
+    d.appendChild(c);d.appendChild(s);el.appendChild(d);
+  });
+}
+$("tb").onclick=function(){
+  var v=$("ti").value.trim();if(!v)return;
+  tasks.unshift({t:v,d:false});$("ti").value="";save();draw();
+};
+draw();
+
+function route(){
+  var n=(location.hash||"#dum").slice(1);
+  if(!$(n)||!$("n-"+n))n="dum";
+  ["dum","sklep","ukoly"].forEach(function(k){
+    $(k).classList.toggle("on",k===n);
+    $("n-"+k).classList.toggle("on",k===n);
+  });
+}
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
